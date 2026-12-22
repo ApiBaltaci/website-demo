@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Referans Veteriner Muayenehanesi - Sahiplendirme Platformu</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FFFDF9',
+                        terracotta: {
+                            DEFAULT: '#E07A5F',
+                            hover: '#C8644A',
+                            light: '#FDF1ED'
+                        },
+                        sage: {
+                            DEFAULT: '#81B29A',
+                            hover: '#6A9B83',
+                            light: '#EFF6F2'
+                        },
+                        slateDark: '#3D405B',
+                        sand: '#F4F1DE'
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        heading: ['Nunito', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFFDF9;
+            color: #3D405B;
+        }
+        /* Smooth modal animation */
+        .modal-enter {
+            animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFFDF9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E2DDD5;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #E07A5F;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Bildirim / Toast Mesaj Alanı (alert yerine kullanılır) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- Üst Menü (Header) -->
+    <header class="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-sand shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row items-center justify-between py-4 gap-4">
+                <!-- Logo ve Klinik Adı -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('gallery')">
+                    <div class="w-11 h-11 rounded-2xl bg-terracotta text-white flex items-center justify-center shadow-md shadow-terracotta/20">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.21 1.79 4 3.5 4s3.5-1.79 3.5-4c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm11 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-8-4c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm5 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-heading font-extrabold text-xl text-slateDark leading-tight">Referans</h1>
+                        <p class="text-xs font-medium text-slateDark/60 tracking-wide">VETERİNER KLİNİĞİ • SAHİPLENDİRME</p>
+                    </div>
+                </div>
+
+                <!-- Navigasyon Sekmeleri -->
+                <nav class="flex items-center bg-sand/60 p-1.5 rounded-2xl border border-sand">
+                    <button id="tab-gallery" onclick="switchTab('gallery')" class="px-4 sm:px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 bg-white text-terracotta shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                        <span>Sahiplendirilecek Kediler</span>
+                    </button>
+                    <button id="tab-admin" onclick="switchTab('admin')" class="px-4 sm:px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-slateDark/70 hover:text-slateDark">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                        <span>Klinik Yönetimi</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana İçerik -->
+    <main class="flex-grow">
+        
+        <!-- GÖRÜNÜM 1: SAHİPLENDİRİLECEK KEDİLER GALERİSİ -->
+        <section id="view-gallery" class="block">
+            <!-- Hero Bölümü -->
+            <div class="relative overflow-hidden bg-gradient-to-b from-terracotta-light/60 via-cream to-cream border-b border-sand/60">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+                    <div class="max-w-3xl mx-auto text-center">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-sage-light text-sage font-semibold text-xs mb-5 border border-sage/20">
+                            <span class="w-2 h-2 rounded-full bg-sage animate-pulse"></span>
+                            Tüm dostlarımız veteriner kontrolünden geçmiştir
+                        </span>
+                        <h2 class="font-heading font-extrabold text-3xl sm:text-5xl text-slateDark tracking-tight leading-tight mb-5">
+                            Sıcak Bir Yuva Arayan <span class="text-terracotta">Dostlarımız</span>
+                        </h2>
+                        <p class="text-slateDark/75 text-base sm:text-lg leading-relaxed mb-8">
+                            Kliniğimizde tedavi edilmiş, aşıları ve sağlık kontrolleri özenle tamamlanmış sevimli kedilerimiz ömürlük ailelerini bekliyor. Satın almayın, sahiplenin!
+                        </p>
+
+                        <!-- Hızlı İstatistikler -->
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 max-w-xl mx-auto">
+                            <div class="bg-white rounded-2xl p-4 shadow-sm border border-sand">
+                                <p id="stat-available" class="font-heading font-extrabold text-2xl sm:text-3xl text-terracotta">6</p>
+                                <p class="text-xs font-medium text-slateDark/60 mt-1">Yuva Bekleyen Kedi</p>
+                            </div>
+                            <div class="bg-white rounded-2xl p-4 shadow-sm border border-sand">
+                                <p id="stat-adopted" class="font-heading font-extrabold text-2xl sm:text-3xl text-sage">48</p>
+                                <p class="text-xs font-medium text-slateDark/60 mt-1">Mutlu Sahiplendirme</p>
+                            </div>
+                            <div class="col-span-2 sm:col-span-1 bg-white rounded-2xl p-4 shadow-sm border border-sand">
+                                <p class="font-heading font-extrabold text-2xl sm:text-3xl text-slateDark">%100</p>
+                                <p class="text-xs font-medium text-slateDark/60 mt-1">Sağlık Kontrollü</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtreler ve Arama Çubuğu -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-10">
+                <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-lg shadow-slateDark/5 border border-sand">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                        <!-- İsimle Arama -->
+                        <div class="md:col-span-4 relative">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-slateDark/40 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <input type="text" id="search-input" oninput="renderCats()" placeholder="Kedi ismiyle ara (örn: Tarçın)..." 
+                                class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta transition">
+                        </div>
+
+                        <!-- Yaş Grubu Filtresi -->
+                        <div class="md:col-span-5 flex flex-wrap gap-2 items-center">
+                            <span class="text-xs font-semibold text-slateDark/50 uppercase tracking-wider mr-1 hidden sm:inline">Yaş:</span>
+                            <button onclick="setAgeFilter('Tümü')" data-age="Tümü" class="age-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-terracotta text-white shadow-sm">Tümü</button>
+                            <button onclick="setAgeFilter('Yavru')" data-age="Yavru" class="age-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-cream text-slateDark/70 hover:bg-sand/70">Yavru (0-1)</button>
+                            <button onclick="setAgeFilter('Yetişkin')" data-age="Yetişkin" class="age-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-cream text-slateDark/70 hover:bg-sand/70">Yetişkin (1-7)</button>
+                            <button onclick="setAgeFilter('Kıdemli')" data-age="Kıdemli" class="age-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-cream text-slateDark/70 hover:bg-sand/70">Kıdemli (7+)</button>
+                        </div>
+
+                        <!-- Cinsiyet Filtresi -->
+                        <div class="md:col-span-3 flex items-center justify-start md:justify-end gap-2">
+                            <label for="gender-filter" class="text-xs font-semibold text-slateDark/50 uppercase tracking-wider">Cinsiyet:</label>
+                            <select id="gender-filter" onchange="renderCats()" class="px-3.5 py-2 rounded-xl bg-cream border border-sand text-sm font-medium text-slateDark focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+                                <option value="Tümü">Tümü</option>
+                                <option value="Dişi">Dişi</option>
+                                <option value="Erkek">Erkek</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kedi Kartları Grid -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div id="cat-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+                    <!-- JavaScript ile dinamik olarak doldurulacak -->
+                </div>
+
+                <!-- Sonuç Bulunamadı Mesajı -->
+                <div id="empty-state" class="hidden text-center py-20 bg-white rounded-3xl border border-dashed border-sand mt-4">
+                    <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-terracotta-light text-terracotta flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="font-heading font-bold text-xl text-slateDark mb-2">Aradığınız kriterde kedi bulunamadı</h3>
+                    <p class="text-slateDark/60 text-sm mb-5">Filtreleri temizleyerek tüm sevimli dostlarımızı görebilirsiniz.</p>
+                    <button onclick="resetFilters()" class="px-5 py-2.5 rounded-xl bg-terracotta text-white text-sm font-semibold hover:bg-terracotta-hover transition shadow-sm">
+                        Filtreleri Temizle
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- GÖRÜNÜM 2: KLİNİK YÖNETİMİ (KEDİ EKLE / SİL) -->
+        <section id="view-admin" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+            <div class="mb-8">
+                <h2 class="font-heading font-extrabold text-3xl text-slateDark">Klinik Yönetim Paneli</h2>
+                <p class="text-slateDark/65 mt-1">Yeni bir kediyi sahiplendirme listesine ekleyin veya yuvasına kavuşan kedileri listeden kaldırın.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                <!-- Yeni Kedi Ekleme Formu -->
+                <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-sand">
+                    <h3 class="font-heading font-bold text-xl text-slateDark mb-5 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-xl bg-terracotta-light text-terracotta flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                            </svg>
+                        </span>
+                        Yeni Kedi Ekle
+                    </h3>
+
+                    <form id="add-cat-form" onsubmit="handleAddCat(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slateDark mb-1.5">Kedinin Adı *</label>
+                            <input type="text" id="new-name" required placeholder="Örn: Boncuk" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slateDark mb-1.5">Yaş Bilgisi *</label>
+                                <input type="text" id="new-age-text" required placeholder="Örn: 6 Aylık, 2 Yaşında" class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slateDark mb-1.5">Yaş Grubu *</label>
+                                <select id="new-age-group" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+                                    <option value="Yavru">Yavru (0-1 yaş)</option>
+                                    <option value="Yetişkin">Yetişkin (1-7 yaş)</option>
+                                    <option value="Kıdemli">Kıdemli (7+ yaş)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slateDark mb-1.5">Cinsiyet *</label>
+                            <select id="new-gender" class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+                                <option value="Dişi">Dişi</option>
+                                <option value="Erkek">Erkek</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slateDark mb-1.5">Fotoğraf URL'si *</label>
+                            <input type="url" id="new-photo" required oninput="updatePhotoPreview()" placeholder="https://images.unsplash.com/..." class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+                            <!-- Canlı Fotoğraf Önizleme -->
+                            <div id="photo-preview-wrapper" class="mt-2 hidden">
+                                <img id="photo-preview" src="" alt="Önizleme" class="w-full h-40 object-cover rounded-xl border border-sand" onerror="this.src='https://placehold.co/600x400/F4F1DE/3D405B?text=Gecersiz+Gorsel+URL'">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slateDark mb-2">Sağlık Durumu</label>
+                            <div class="space-y-2 bg-cream p-3.5 rounded-xl border border-sand">
+                                <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+                                    <input type="checkbox" id="new-vaccinated" checked class="w-4 h-4 accent-sage rounded">
+                                    <span>Aşıları Tam</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+                                    <input type="checkbox" id="new-neutered" class="w-4 h-4 accent-sage rounded">
+                                    <span>Kısırlaştırılmış</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 text-sm cursor-pointer">
+                                    <input type="checkbox" id="new-parasite" checked class="w-4 h-4 accent-sage rounded">
+                                    <span>İç / Dış Parazit Yapıldı</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-semibold text-slateDark mb-1.5">Kişilik ve Hikaye *</label>
+                            <textarea id="new-story" required rows="3" placeholder="Kedinin huyu, nereden bulunduğu ve sevdiği şeyler..." class="w-full px-4 py-2.5 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/40"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full py-3 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white font-semibold text-sm transition shadow-md shadow-terracotta/20">
+                            Kedi Listesine Ekle
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Mevcut Kediler Listesi (Silme / Yönetim) -->
+                <div class="lg:col-span-7 bg-white rounded-3xl p-6 sm:p-7 shadow-sm border border-sand">
+                    <div class="flex items-center justify-between mb-5">
+                        <h3 class="font-heading font-bold text-xl text-slateDark">Kayıtlı Kediler</h3>
+                        <span id="admin-count-badge" class="px-3 py-1 rounded-full bg-sand text-slateDark text-xs font-bold">6 Kedi</span>
+                    </div>
+
+                    <div id="admin-cat-list" class="space-y-3">
+                        <!-- JavaScript ile dinamik doldurulacak -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alt Bilgi (Footer) -->
+    <footer class="bg-slateDark text-white/80 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-terracotta text-white flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 10.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.21 1.79 4 3.5 4s3.5-1.79 3.5-4c0-1.93-1.57-3.5-3.5-3.5zm-5.5-2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm11 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-8-4c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm5 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="font-heading font-bold text-white text-lg">Referans Veteriner Kliniği</p>
+                        <p class="text-xs text-white/60">Her patiye sevgi dolu bir yuva.</p>
+                    </div>
+                </div>
+                <div class="text-center md:text-right text-sm text-white/60">
+                    <p>Çalışma Saatleri: Hafta içi & Cumartesi 09:00 - 20:00</p>
+                    <p class="mt-1">© 2026 Referans Veteriner Kliniği. Tüm hakları saklıdır.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- KEDİ DETAY & SAHİPLENME BAŞVURU MODALI -->
+    <div id="cat-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slateDark/60 backdrop-blur-sm overflow-y-auto" onclick="closeModalOnBackdrop(event)">
+        <div class="modal-enter bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-sand my-8 relative">
+            <!-- Kapat Butonu -->
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/90 hover:bg-white text-slateDark flex items-center justify-center shadow-md transition">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <div class="grid grid-cols-1 md:grid-cols-12">
+                <!-- Sol: Büyük Fotoğraf -->
+                <div class="md:col-span-5 bg-sand/30 relative min-h-[280px]">
+                    <img id="modal-img" src="" alt="" class="w-full h-full object-cover">
+                    <span id="modal-gender-badge" class="absolute bottom-4 left-4 px-3 py-1 rounded-full text-xs font-bold shadow-sm"></span>
+                </div>
+
+                <!-- Sağ: Bilgiler ve Form -->
+                <div class="md:col-span-7 p-6 sm:p-8 max-h-[80vh] overflow-y-auto">
+                    <div class="flex items-start justify-between gap-4 mb-2">
+                        <div>
+                            <h3 id="modal-name" class="font-heading font-extrabold text-3xl text-slateDark"></h3>
+                            <p id="modal-age" class="text-sm font-semibold text-terracotta mt-0.5"></p>
+                        </div>
+                    </div>
+
+                    <p id="modal-story" class="text-slateDark/80 text-sm sm:text-base leading-relaxed mt-4 mb-6"></p>
+
+                    <!-- Sağlık Kontrol Listesi -->
+                    <div class="bg-cream rounded-2xl p-4 border border-sand mb-6">
+                        <h4 class="text-xs font-bold text-slateDark/60 uppercase tracking-wider mb-3">Sağlık Kontrol Listesi</h4>
+                        <div id="modal-health-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+                            <!-- JS ile doldurulacak -->
+                        </div>
+                    </div>
+
+                    <!-- Başvuru Yap Butonu -->
+                    <button id="toggle-apply-btn" onclick="toggleApplyForm()" class="w-full py-3.5 rounded-xl bg-terracotta hover:bg-terracotta-hover text-white font-semibold transition shadow-md shadow-terracotta/25 flex items-center justify-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                        Sahiplenme Başvurusu Yap
+                    </button>
+
+                    <!-- Inline Sahiplenme Başvuru Formu -->
+                    <form id="adoption-form" onsubmit="handleAdoptionSubmit(event)" class="hidden mt-5 pt-5 border-t border-sand space-y-3.5">
+                        <h4 class="font-heading font-bold text-lg text-slateDark">Ön Başvuru Formu</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slateDark/70 mb-1">Ad Soyad *</label>
+                                <input type="text" required id="apply-fullname" placeholder="Adınız Soyadınız" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-sage/50">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slateDark/70 mb-1">Telefon *</label>
+                                <input type="tel" required id="apply-phone" placeholder="05XX XXX XX XX" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-sage/50">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slateDark/70 mb-1">E-posta *</label>
+                            <input type="email" required id="apply-email" placeholder="ornek@mail.com" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-sage/50">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slateDark/70 mb-1">Ev Ortamı ve Evcil Hayvan Deneyiminiz</label>
+                            <textarea id="apply-note" rows="2" placeholder="Evde başka hayvan var mı, pencerelerinizde sineklik/tel bulunuyor mu?" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-sand text-sm focus:outline-none focus:ring-2 focus:ring-sage/50"></textarea>
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-sage hover:bg-sage-hover text-white font-semibold text-sm transition shadow-sm">
+                            Başvuruyu Gönder
+                        </button>
+                    </form>
+
+                    <!-- Başvuru Başarılı Mesajı -->
+                    <div id="adoption-success" class="hidden mt-5 p-5 rounded-2xl bg-sage-light border border-sage/30 text-center">
+                        <div class="w-12 h-12 rounded-full bg-sage text-white flex items-center justify-center mx-auto mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </div>
+                        <h4 class="font-heading font-bold text-lg text-slateDark mb-1">Başvurunuz Alındı!</h4>
+                        <p class="text-sm text-slateDark/75">Veteriner hekimlerimiz başvurunuzu inceleyip en kısa sürede telefon numaranızdan sizinle iletişime geçecektir. İlginiz için teşekkür ederiz.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Varsayılan 6 gerçekçi Türk isimli kedi verisi
+        const defaultCats = [
+            {
+                id: 1,
+                name: "Tarçın",
+                ageText: "5 Aylık",
+                ageGroup: "Yavru",
+                gender: "Erkek",
+                vaccinated: true,
+                neutered: false,
+                parasite: true,
+                photo: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=800&q=80",
+                story: "Kliniğimizin bahçesinde bulunan Tarçın, oldukça oyuncu, meraklı ve insanlara hemen ısınan bir sarman. Kucakta uyumayı ve ip oyunlarını çok seviyor. Kum eğitimi tamdır."
+            },
+            {
+                id: 2,
+                name: "Pamuk",
+                ageText: "2 Yaşında",
+                ageGroup: "Yetişkin",
+                gender: "Dişi",
+                vaccinated: true,
+                neutered: true,
+                parasite: true,
+                photo: "https://images.unsplash.com/photo-1513360371669-4adf3dd7dff8?auto=format&fit=crop&w=800&q=80",
+                story: "Sakin, ağırbaşlı ve sevgi dolu bir prenses. Gürültülü ortamlardan pek hoşlanmıyor; cam kenarında güneşlenip kitap okurken yanınızda mırlamayı tercih ediyor."
+            },
+            {
+                id: 3,
+                name: "Zümrüt",
+                ageText: "1.5 Yaşında",
+                ageGroup: "Yetişkin",
+                gender: "Dişi",
+                vaccinated: true,
+                neutered: true,
+                parasite: true,
+                photo: "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=800&q=80",
+                story: "Gözlerinin renginden adını alan Zümrüt, çok akıllı ve sosyal bir kedi. Diğer kedilerle arası gayet iyi, yeni ortamlara hızla uyum sağlıyor."
+            },
+            {
+                id: 4,
+                name: "Paşa",
+                ageText: "8 Yaşında",
+                ageGroup: "Kıdemli",
+                gender: "Erkek",
+                vaccinated: true,
+                neutered: true,
+                parasite: true,
+                photo: "https://images.unsplash.com/photo-1533738363-b7f9aef128ce?auto=format&fit=crop&w=800&q=80",
+                story: "Olgun yaşının verdiği huzurla tam bir beyefendi. Yıpranmış bir haldeyken kliniğimizde tedavi edildi, şimdi sağlığı yerinde ve emekliliğini geçireceği sıcak bir ev arıyor."
+            },
+            {
+                id: 5,
+                name: "Limon",
+                ageText: "4 Aylık",
+                ageGroup: "Yavru",
+                gender: "Dişi",
+                vaccinated: true,
+                neutered: false,
+                parasite: true,
+                photo: "https://images.unsplash.com/photo-1592194996308-7b43878e84a6?auto=format&fit=crop&w=800&q=80",
+                story: "Enerjisi hiç bitmeyen minik bir tüy yumağı! Evde neşe kaynağı olmaya hazır. İlk karma aşıları ve parazit uygulamaları başarıyla tamamlandı."
+            },
+            {
+                id: 6,
+                name: "Gece",
+                ageText: "3 Yaşında",
+                ageGroup: "Yetişkin",
+                gender: "Erkek",
+                vaccinated: true,
+                neutered: true,
+                parasite: true,
+                photo: "https://images.unsplash.com/photo-1555685812-4b943f1cb0eb?auto=format&fit=crop&w=800&q=80",
+                story: "Parlak siyah tüyleri ve asil duruşuyla herkesi kendine hayran bırakıyor. İlk tanışmada biraz çekingen olsa da sevildiğini hissedince en sadık dostunuz olur."
+            }
+        ];
+
+        // Uygulama Durumu (State)
+        let cats = [];
+        let adoptedCount = 48;
+        let currentAgeFilter = 'Tümü';
+        let selectedCatId = null;
+
+        // Sayfa yüklendiğinde verileri localStorage'dan al veya varsayılanları yükle
+        function initApp() {
+            const savedCats = localStorage.getItem('pati_dostlari_cats');
+            const savedAdopted = localStorage.getItem('pati_dostlari_adopted');
+
+            if (savedCats) {
+                cats = JSON.parse(savedCats);
+            } else {
+                cats = defaultCats;
+                saveData();
+            }
+
+            if (savedAdopted) {
+                adoptedCount = parseInt(savedAdopted, 10);
+            }
+
+            updateStats();
+            renderCats();
+            renderAdminList();
+        }
+
+        function saveData() {
+            localStorage.setItem('pati_dostlari_cats', JSON.stringify(cats));
+            localStorage.setItem('pati_dostlari_adopted', adoptedCount.toString());
+        }
+
+        function updateStats() {
+            document.getElementById('stat-available').textContent = cats.length;
+            document.getElementById('stat-adopted').textContent = adoptedCount;
+            document.getElementById('admin-count-badge').textContent = `${cats.length} Kedi`;
+        }
+
+        // Sekme Geçişi
+        function switchTab(tab) {
+            const galleryView = document.getElementById('view-gallery');
+            const adminView = document.getElementById('view-admin');
+            const tabGallery = document.getElementById('tab-gallery');
+            const tabAdmin = document.getElementById('tab-admin');
+
+            if (tab === 'gallery') {
+                galleryView.classList.remove('hidden');
+                adminView.classList.add('hidden');
+                tabGallery.className = "px-4 sm:px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 bg-white text-terracotta shadow-sm";
+                tabAdmin.className = "px-4 sm:px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-slateDark/70 hover:text-slateDark";
+            } else {
+                galleryView.classList.add('hidden');
+                adminView.classList.remove('hidden');
+                tabAdmin.className = "px-4 sm:px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 bg-white text-terracotta shadow-sm";
+                tabGallery.className = "px-4 sm:px-5 py-2 rounded-xl text-sm font-semibold transition-all duration-200 flex items-center gap-2 text-slateDark/70 hover:text-slateDark";
+                renderAdminList();
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Filtre Fonksiyonları
+        function setAgeFilter(ageGroup) {
+            currentAgeFilter = ageGroup;
+            document.querySelectorAll('.age-filter-btn').forEach(btn => {
+                if (btn.dataset.age === ageGroup) {
+                    btn.className = "age-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-terracotta text-white shadow-sm";
+                } else {
+                    btn.className = "age-filter-btn px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-cream text-slateDark/70 hover:bg-sand/70";
+                }
+            });
+            renderCats();
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('gender-filter').value = 'Tümü';
+            setAgeFilter('Tümü');
+        }
+
+        // Kedi Galerisini Çiz
+        function renderCats() {
+            const grid = document.getElementById('cat-grid');
+            const emptyState = document.getElementById('empty-state');
+            const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+            const genderFilter = document.getElementById('gender-filter').value;
+
+            const filtered = cats.filter(cat => {
+                const matchesSearch = cat.name.toLowerCase().includes(searchQuery);
+                const matchesAge = currentAgeFilter === 'Tümü' || cat.ageGroup === currentAgeFilter;
+                const matchesGender = genderFilter === 'Tümü' || cat.gender === genderFilter;
+                return matchesSearch && matchesAge && matchesGender;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(cat => {
+                const genderBadgeClass = cat.gender === 'Dişi' 
+                    ? 'bg-pink-100 text-pink-700' 
+                    : 'bg-blue-100 text-blue-700';
+
+                return `
+                <article class="group bg-white rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-sand flex flex-col">
+                    <div class="relative h-64 overflow-hidden bg-sand/30 cursor-pointer" onclick="openModal(${cat.id})">
+                        <img src="${cat.photo}" alt="${cat.name}" 
+                             onerror="this.src='https://placehold.co/600x400/F4F1DE/3D405B?text=${encodeURIComponent(cat.name)}'"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full text-xs font-bold shadow-sm ${genderBadgeClass}">
+                            ${cat.gender}
+                        </span>
+                        <span class="absolute top-3.5 right-3.5 px-3 py-1 rounded-full text-xs font-bold bg-white/90 text-slateDark backdrop-blur-sm shadow-sm">
+                            ${cat.ageText}
+                        </span>
+                    </div>
+
+                    <div class="p-5 flex-grow flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-heading font-extrabold text-xl text-slateDark">${cat.name}</h3>
+                            <span class="text-xs font-semibold text-slateDark/50 bg-cream px-2.5 py-1 rounded-lg border border-sand">${cat.ageGroup}</span>
+                        </div>
+
+                        <p class="text-sm text-slateDark/70 line-clamp-2 mb-4 flex-grow">
+                            ${cat.story}
+                        </p>
+
+                        <!-- Sağlık Etiketleri -->
+                        <div class="flex flex-wrap gap-1.5 mb-5">
+                            ${cat.vaccinated ? `<span class="px-2.5 py-1 rounded-lg bg-sage-light text-sage text-xs font-semibold">✓ Aşılı</span>` : ''}
+                            ${cat.neutered ? `<span class="px-2.5 py-1 rounded-lg bg-sage-light text-sage text-xs font-semibold">✓ Kısır</span>` : `<span class="px-2.5 py-1 rounded-lg bg-sand/60 text-slateDark/60 text-xs font-medium">Kısır Değil</span>`}
+                        </div>
+
+                        <button onclick="openModal(${cat.id})" class="w-full py-2.5 rounded-xl bg-terracotta-light hover:bg-terracotta text-terracotta hover:text-white font-semibold text-sm transition-colors duration-200 flex items-center justify-center gap-1.5">
+                            <span>Detayları Gör</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                    </div>
+                </article>
+                `;
+            }).join('');
+        }
+
+        // Modal İşlemleri
+        function openModal(id) {
+            const cat = cats.find(c => c.id === id);
+            if (!cat) return;
+            selectedCatId = id;
+
+            document.getElementById('modal-img').src = cat.photo;
+            document.getElementById('modal-img').alt = cat.name;
+            document.getElementById('modal-name').textContent = cat.name;
+            document.getElementById('modal-age').textContent = `${cat.ageText} • ${cat.ageGroup}`;
+            document.getElementById('modal-story').textContent = cat.story;
+
+            const genderBadge = document.getElementById('modal-gender-badge');
+            genderBadge.textContent = cat.gender;
+            genderBadge.className = `absolute bottom-4 left-4 px-3.5 py-1.5 rounded-full text-xs font-bold shadow-md ${cat.gender === 'Dişi' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'}`;
+
+            // Sağlık Listesi
+            const healthList = document.getElementById('modal-health-list');
+            healthList.innerHTML = `
+                <div class="flex items-center gap-2 ${cat.vaccinated ? 'text-sage font-semibold' : 'text-slateDark/50'}">
+                    <span>${cat.vaccinated ? '✓' : '○'}</span> Aşılar Tam
+                </div>
+                <div class="flex items-center gap-2 ${cat.neutered ? 'text-sage font-semibold' : 'text-slateDark/50'}">
+                    <span>${cat.neutered ? '✓' : '○'}</span> Kısırlaştırılmış
+                </div>
+                <div class="flex items-center gap-2 ${cat.parasite ? 'text-sage font-semibold' : 'text-slateDark/50'}">
+                    <span>${cat.parasite ? '✓' : '○'}</span> İç/Dış Parazit
+                </div>
+            `;
+
+            // Formu ve başarı mesajını sıfırla
+            document.getElementById('adoption-form').classList.add('hidden');
+            document.getElementById('adoption-form').reset();
+            document.getElementById('adoption-success').classList.add('hidden');
+            document.getElementById('toggle-apply-btn').classList.remove('hidden');
+
+            const modal = document.getElementById('cat-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('cat-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.body.style.overflow = 'auto';
+        }
+
+        function closeModalOnBackdrop(event) {
+            if (event.target.id === 'cat-modal') {
+                closeModal();
+            }
+        }
+
+        function toggleApplyForm() {
+            document.getElementById('adoption-form').classList.toggle('hidden');
+        }
+
+        function handleAdoptionSubmit(e) {
+            e.preventDefault();
+            document.getElementById('adoption-form').classList.add('hidden');
+            document.getElementById('toggle-apply-btn').classList.add('hidden');
+            document.getElementById('adoption-success').classList.remove('hidden');
+            showToast('Başvurunuz başarıyla kliniğimize iletildi!', 'success');
+        }
+
+        // Klinik Yönetimi İşlemleri
+        function updatePhotoPreview() {
+            const url = document.getElementById('new-photo').value.trim();
+            const wrapper = document.getElementById('photo-preview-wrapper');
+            const img = document.getElementById('photo-preview');
+            if (url) {
+                img.src = url;
+                wrapper.classList.remove('hidden');
+            } else {
+                wrapper.classList.add('hidden');
+            }
+        }
+
+        function handleAddCat(e) {
+            e.preventDefault();
+            const newCat = {
+                id: Date.now(),
+                name: document.getElementById('new-name').value.trim(),
+                ageText: document.getElementById('new-age-text').value.trim(),
+                ageGroup: document.getElementById('new-age-group').value,
+                gender: document.getElementById('new-gender').value,
+                photo: document.getElementById('new-photo').value.trim(),
+                vaccinated: document.getElementById('new-vaccinated').checked,
+                neutered: document.getElementById('new-neutered').checked,
+                parasite: document.getElementById('new-parasite').checked,
+                story: document.getElementById('new-story').value.trim()
+            };
+
+            cats.unshift(newCat);
+            saveData();
+            updateStats();
+            renderCats();
+            renderAdminList();
+
+            document.getElementById('add-cat-form').reset();
+            document.getElementById('photo-preview-wrapper').classList.add('hidden');
+            showToast(`${newCat.name} sahiplendirme listesine eklendi!`, 'success');
+        }
+
+        function renderAdminList() {
+            const container = document.getElementById('admin-cat-list');
+            if (cats.length === 0) {
+                container.innerHTML = `<p class="text-sm text-slateDark/60 text-center py-8">Listede kayıtlı kedi bulunmuyor.</p>`;
+                return;
+            }
+
+            container.innerHTML = cats.map(cat => `
+                <div class="flex items-center justify-between gap-4 p-3 rounded-2xl bg-cream border border-sand hover:border-terracotta/40 transition">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <img src="${cat.photo}" alt="${cat.name}" onerror="this.src='https://placehold.co/100x100/F4F1DE/3D405B?text=Kedi'" class="w-14 h-14 rounded-xl object-cover shrink-0 border border-sand">
+                        <div class="min-w-0">
+                            <h4 class="font-heading font-bold text-slateDark truncate">${cat.name}</h4>
+                            <p class="text-xs text-slateDark/60">${cat.ageText} • ${cat.gender} • ${cat.ageGroup}</p>
+                        </div>
+                    </div>
+                    <button onclick="markAsAdopted(${cat.id})" class="shrink-0 px-3.5 py-2 rounded-xl bg-white hover:bg-red-50 text-red-600 border border-sand hover:border-red-200 text-xs font-semibold transition flex items-center gap-1.5" title="Sahiplendirildi olarak işaretle ve kaldır">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        <span class="hidden sm:inline">Listeden Kaldır</span>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function markAsAdopted(id) {
+            const cat = cats.find(c => c.id === id);
+            if (!cat) return;
+
+            cats = cats.filter(c => c.id !== id);
+            adoptedCount += 1;
+            saveData();
+            updateStats();
+            renderCats();
+            renderAdminList();
+            showToast(`${cat.name} listeden kaldırıldı (Mutlu sahiplendirme sayısı güncellendi).`, 'info');
+        }
+
+        // Özel Toast Bildirim Sistemi
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-sage text-white' : 'bg-slateDark text-white';
+
+            toast.className = `${bgClass} px-5 py-3 rounded-2xl shadow-lg text-sm font-semibold flex items-center gap-2.5 transform transition-all duration-300 translate-y-4 opacity-0 pointer-events-auto`;
+            toast.innerHTML = `<span>${message}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Başlat
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
